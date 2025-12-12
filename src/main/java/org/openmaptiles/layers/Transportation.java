@@ -196,15 +196,15 @@ public class Transportation implements
     );
     MINZOOMS = Map.ofEntries(
       entry(FieldValues.CLASS_PATH, z13Paths ? 13 : 14),
-      entry(FieldValues.CLASS_TRACK, 14),
+      entry(FieldValues.CLASS_TRACK, 9),
       entry(FieldValues.CLASS_SERVICE, 13),
-      entry(FieldValues.CLASS_MINOR, 13),
+      entry(FieldValues.CLASS_MINOR, 9),
       entry(FieldValues.CLASS_RACEWAY, 12),
-      entry(FieldValues.CLASS_TERTIARY, 11),
+      entry(FieldValues.CLASS_TERTIARY, 7),
       entry(FieldValues.CLASS_BUSWAY, 11),
       entry(FieldValues.CLASS_BUS_GUIDEWAY, 11),
-      entry(FieldValues.CLASS_SECONDARY, 9),
-      entry(FieldValues.CLASS_PRIMARY, 7),
+      entry(FieldValues.CLASS_SECONDARY, 7),
+      entry(FieldValues.CLASS_PRIMARY, 6),
       entry(FieldValues.CLASS_TRUNK, 6),
       entry(FieldValues.CLASS_MOTORWAY, 4)
     );
@@ -533,7 +533,7 @@ public class Transportation implements
         // z12+
         .setAttrWithMinzoom(Fields.SERVICE, service, 12)
         .setAttrWithMinzoom(Fields.ONEWAY, nullIfInt(element.isOneway(), 0), 12)
-        .setAttrWithMinzoom(Fields.SURFACE, surface(coalesce(element.surface(), element.tracktype())), 12)
+        .setAttrWithMinzoom(Fields.SURFACE, surface(coalesce(element.surface(), element.tracktype())), 6)
         .setMinPixelSize(0) // merge during post-processing, then limit by size
         .setSortKey(element.zOrder())
         .setMinZoom(minzoom);
@@ -560,13 +560,11 @@ public class Transportation implements
     int minzoom;
     if ("pier".equals(element.manMade())) {
       minzoom = 13;
-    } else if (isResidentialOrUnclassified(highway)) {
-      minzoom = 12;
     } else {
       String baseClass = highwayClass.replace("_construction", "");
       minzoom = switch (baseClass) {
         case FieldValues.CLASS_SERVICE -> isDrivewayOrParkingAisle(service(element.service())) ? 14 : 13;
-        case FieldValues.CLASS_TRACK, FieldValues.CLASS_PATH -> routeRank == 1 ? 12 :
+        case FieldValues.CLASS_PATH -> routeRank == 1 ? 12 :
           (z13Paths || !nullOrEmpty(element.name()) || routeRank <= 2 || !nullOrEmpty(element.sacScale())) ? 13 : 14;
         case FieldValues.CLASS_TRUNK -> {
           boolean z5trunk = isTrunkForZ5(highway, routeRelations);
@@ -608,6 +606,8 @@ public class Transportation implements
 
   @Override
   public void process(Tables.OsmRailwayLinestring element, FeatureCollector features) {
+    return; // Skip railway processing
+    /*
     String railway = element.railway();
     String clazz = railwayClass(railway);
     if (clazz != null) {
@@ -634,7 +634,7 @@ public class Transportation implements
         .setSortKey(element.zOrder())
         .setMinPixelSize(0) // merge during post-processing, then limit by size
         .setMinZoom(minzoom);
-    }
+    } */
   }
 
   @Override
@@ -654,8 +654,9 @@ public class Transportation implements
 
   @Override
   public void process(Tables.OsmShipwayLinestring element, FeatureCollector features) {
-    features.line(LAYER_NAME).setBufferPixels(BUFFER_SIZE)
-      .setAttr(Fields.CLASS, element.shipway()) // "ferry"
+    return; // skip alk ferries processing
+    /* features.line(LAYER_NAME).setBufferPixels(BUFFER_SIZE)
+      //.setAttr(Fields.CLASS, element.shipway()) // skip "ferry"
       // no subclass
       .setAttr(Fields.SERVICE, service(element.service()))
       .setAttr(Fields.RAMP, element.isRamp() ? 1L : null)
@@ -665,6 +666,7 @@ public class Transportation implements
       .setMinPixelSize(0) // merge during post-processing, then limit by size
       .setMinZoom(4)
       .setMinPixelSizeBelowZoom(10, 32); // `sql_filter: ST_Length(...)` used in OpenMapTiles translates to 32px
+      */
   }
 
   @Override
